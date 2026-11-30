@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>消息模板（V1.0 推送场景）原型</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;color:#303133;background:#f0f2f5}
+a{color:#409eff;text-decoration:none;cursor:pointer}
+.layout{display:flex;height:100vh}
+.side{width:220px;background:#fff;border-right:1px solid #e6e6e6;flex-shrink:0;overflow:auto}
+.logo{height:50px;line-height:50px;padding-left:28px;font-size:20px;font-weight:700;color:#409eff}
+.menu-group{padding:14px 20px;color:#303133;font-size:14px}
+.menu-item{padding:12px 20px 12px 42px;color:#606266;font-size:14px;cursor:pointer}
+.menu-item.active{background:#ecf5ff;color:#409eff;border-right:3px solid #409eff}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.header{height:50px;background:#fff;border-bottom:1px solid #e6e6e6;display:flex;align-items:center;padding:0 20px;justify-content:space-between}
+.tags{padding:8px 14px;background:#fff;border-bottom:1px solid #eee;display:flex;gap:6px}
+.tag-nav{border:1px solid #dcdfe6;padding:5px 14px;border-radius:3px;font-size:13px;background:#fff}
+.tag-nav.active{border-color:#409eff;color:#409eff;background:#ecf5ff}
+.content{flex:1;overflow:auto;padding:14px}
+.card{background:#fff;border-radius:4px;padding:18px 20px}
+.note{background:#fdf6ec;border:1px solid #faecd8;color:#8a5a12;padding:9px 12px;border-radius:4px;margin-bottom:14px;line-height:1.7}
+.note b{color:#e6a23c}
+.search{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:14px}
+.search label{color:#606266;margin-right:6px}
+input,select,textarea{border:1px solid #dcdfe6;border-radius:4px;padding:7px 10px;font-size:13px;color:#303133;outline:none;font-family:inherit;background:#fff}
+input:focus,select:focus,textarea:focus{border-color:#409eff}
+.btn{border:1px solid #dcdfe6;background:#fff;border-radius:4px;padding:7px 15px;font-size:13px;cursor:pointer;color:#606266}
+.btn:hover{border-color:#c6e2ff;color:#409eff}
+.btn-primary{background:#409eff;border-color:#409eff;color:#fff}
+.btn-primary:hover{background:#66b1ff;color:#fff}
+.btn-danger{color:#f56c6c;border-color:#fbc4c4;background:#fef0f0}
+.toolbar{display:flex;justify-content:space-between;margin-bottom:12px}
+table{width:100%;border-collapse:collapse}
+th{background:#fafafa;color:#606266;font-weight:600;text-align:left;padding:11px 10px;border-bottom:1px solid #ebeef5;white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid #ebeef5;vertical-align:middle}
+tr:hover td{background:#f5f7fa}
+.code{font-family:Menlo,Consolas,monospace;font-size:12px;color:#606266}
+.pri{display:inline-block;padding:1px 8px;border-radius:3px;font-size:12px;font-weight:600}
+.P0{background:#fef0f0;color:#f56c6c;border:1px solid #fbc4c4}
+.P1{background:#303133;color:#fff;border:1px solid #303133}
+.P2{background:#fdf6ec;color:#e6a23c;border:1px solid #f5dab1}
+.P3{background:#fffbe6;color:#b88a00;border:1px solid #f5e6a8}
+.P4{background:#f4f4f5;color:#909399;border:1px solid #e9e9eb}
+.chip{display:inline-block;padding:1px 7px;border-radius:3px;font-size:12px;background:#f4f4f5;color:#606266;margin-right:4px}
+.chip.blue{background:#ecf5ff;color:#409eff}
+.new{display:inline-block;font-size:11px;color:#fff;background:#67c23a;border-radius:3px;padding:0 5px;margin-left:4px;font-weight:400;vertical-align:1px}
+.switch{width:40px;height:20px;border-radius:10px;background:#dcdfe6;position:relative;cursor:pointer;display:inline-block;transition:.2s}
+.switch::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.2s}
+.switch.on{background:#409eff}
+.switch.on::after{left:22px}
+.ops{white-space:nowrap}.ops a{margin-right:8px}
+.muted{color:#909399}
+.pager{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:14px;color:#606266}
+/* drawer */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:10}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:1120px;max-width:96vw;background:#fff;z-index:11;display:none;flex-direction:column}
+.drawer.open,.mask.open{display:flex}
+.dh{padding:16px 22px;border-bottom:1px solid #ebeef5;display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:600}
+.db{flex:1;display:flex;overflow:hidden}
+.form{flex:1;overflow:auto;padding:18px 22px}
+.preview{width:360px;background:#f5f7fa;border-left:1px solid #ebeef5;overflow:auto;padding:18px}
+.df{padding:12px 22px;border-top:1px solid #ebeef5;text-align:right}
+.sec{margin-bottom:20px}
+.sec-t{font-size:14px;font-weight:600;margin-bottom:12px;padding-left:8px;border-left:3px solid #409eff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}
+.f{display:flex;align-items:flex-start}
+.f>label{width:122px;flex-shrink:0;text-align:right;padding:7px 10px 0 0;color:#606266}
+.f>label .req{color:#f56c6c;margin-right:2px}
+.f>.ctl{flex:1;min-width:0}
+.f>.ctl input,.f>.ctl select,.f>.ctl textarea{width:100%}
+.full{grid-column:1/3}
+.hint{font-size:12px;color:#909399;margin-top:4px;line-height:1.6}
+.rule{background:#f4f4f5;border-radius:4px;padding:8px 10px;font-size:12px;color:#606266;line-height:1.8}
+.chk{display:inline-flex;align-items:center;gap:4px;margin-right:16px;padding-top:7px}
+.langtabs{display:flex;gap:0;border-bottom:1px solid #e4e7ed;margin-bottom:12px}
+.langtabs span{padding:8px 16px;cursor:pointer;color:#606266;border-bottom:2px solid transparent}
+.langtabs span.on{color:#409eff;border-bottom-color:#409eff}
+.vars{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.vars span{font-family:Menlo,monospace;font-size:12px;background:#ecf5ff;color:#409eff;padding:2px 6px;border-radius:3px;cursor:pointer}
+/* phone preview */
+.pv-t{font-size:13px;font-weight:600;color:#606266;margin:4px 0 8px}
+.phone{background:#1d1d1f;border-radius:26px;padding:12px;margin-bottom:16px}
+.lock{background:linear-gradient(160deg,#3a3f4b,#16181d);border-radius:18px;padding:40px 10px 60px;color:#fff}
+.lock .time{text-align:center;font-size:40px;font-weight:300;margin-bottom:24px}
+.push{background:rgba(255,255,255,.85);color:#111;border-radius:14px;padding:10px 12px}
+.push .app{display:flex;align-items:center;gap:6px;font-size:11px;color:#555;margin-bottom:4px}
+.push .ic{width:18px;height:18px;border-radius:5px;background:#ffd21f;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#000}
+.push .tt{font-weight:600;font-size:13px}
+.push .bd{font-size:12px;line-height:1.5;color:#333}
+.appscr{background:#fff;border-radius:18px;padding:14px 10px 30px;min-height:200px}
+.banner{border-radius:8px;display:flex;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.banner .bi{width:40px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.banner .bt{padding:8px 10px;flex:1}
+.banner .bt b{display:block;font-size:13px;margin-bottom:2px}
+.banner .bt p{font-size:11.5px;line-height:1.5}
+.banner .act{font-size:12px;color:#ffd21f;white-space:nowrap;padding:8px 10px 0 0}
+.b-success{background:#fff;color:#222;border-left:4px solid #ffd21f}.b-success .bi{color:#222;font-weight:800}.b-success .act{color:#b07d00}
+.b-risk{background:#222;color:#fff}.b-risk .bi{background:#ffd21f;color:#222}
+.b-fail{background:#222;color:#fff}.b-fail .bi{background:#f2475a;color:#fff}
+.b-promo{background:#fff8e1;color:#5c4400;border-left:4px solid #e8b400}.b-promo .bi{color:#e8b400}
+.mc{background:#fff;border-radius:10px;padding:10px 12px;border:1px solid #eee}
+.mc .cat{font-size:11px;color:#909399;margin-bottom:4px}
+.mc b{font-size:13px}
+.mc p{font-size:12px;color:#555;line-height:1.5;margin:4px 0 6px}
+.mc .go{font-size:12px;color:#409eff}
+.more{display:none!important}.show-more .more{display:flex!important}.show-more .sec.more{display:block!important}
+.jumpbox{margin-top:8px;background:#f4f4f5;border-radius:4px;padding:8px 10px;font-size:12px;line-height:1.9;color:#606266}.jumpbox code{font-family:Menlo,monospace;color:#409eff;word-break:break-all}
+.tap{font-size:11px;color:#c9cdd4;margin-top:8px;text-align:center}
+.info{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;background:#fafafa;border:1px solid #ebeef5;border-radius:4px;padding:12px 14px;font-size:13px}.info dt{color:#909399;text-align:right}.info dd{color:#303133}
+.spec{margin-top:14px;line-height:1.8;font-size:14px}
+.spec h2{font-size:18px;margin-bottom:6px}
+.spec h3{font-size:15px;margin:20px 0 8px}
+.spec p,.spec li{color:#303133}
+.spec ul{padding-left:20px}
+.spec-t{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+.spec-t th,.spec-t td{border:1px solid #ebeef5;padding:8px 10px;text-align:left;vertical-align:top}
+.spec-t th{background:#fafafa;white-space:nowrap}
+.empty{color:#c0c4cc;font-size:12px;text-align:center;padding:20px 0}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#f0f9eb;color:#67c23a;border:1px solid #e1f3d8;padding:9px 18px;border-radius:4px;display:none;z-index:20}
+</style>
+</head>
+<body>
+<div class="layout"><div class="main">
+    <div class="content">
+      <div class="card">
+        <h2 style="font-size:18px;margin-bottom:16px">消息模板</h2>
+        <div class="search">
+          <div><label>场景名称</label><input id="qScene" placeholder="请输入场景名称" style="width:120px"></div>
+          <div><label>消息中心分类</label><select id="qCat" style="width:110px"><option value="">全部</option><option>交易</option><option>活动</option><option>公告</option><option>其他</option></select></div>
+          <button class="btn btn-primary" onclick="render()">搜 索</button>
+          <button class="btn" onclick="clearQ()">清 空</button>
+        </div>
+        
+        <div style="overflow-x:auto"><table>
+          <thead><tr>
+            <th>场景名称</th><th>点击跳转</th><th>消息中心分类</th><th>触发条件</th><th>发送开关</th><th>操作</th>
+          </tr></thead>
+          <tbody id="tb"></tbody>
+        </table></div>
+        <div class="pager"><span id="total"></span></div>
+      </div>
+
+      <div class="card spec">
+        <h2>需求说明</h2>
+
+        <h3>1. 背景与范围</h3>
+        <p>在后台「mullet管理 → 消息模板」管理 App 推送场景的文案与开关。本期（V1.0）共 14 个场景，渠道只有站内信和极光推送，不含邮件、短信、多语言。</p>
+
+        <h3>2. 发送规则</h3>
+        <ul>
+          <li><b>站内信</b>：每个场景都写入 App 消息中心，按「消息中心分类」归入交易 / 活动 / 其他标签。</li>
+          <li><b>极光推送</b>：App 不在前台时发送；App 在前台时不发系统推送，改为应用内横幅。</li>
+          <li><b>横幅</b>：所有场景统一一种样式（白底、左侧黄线、Mullet 标志），不按场景区分颜色，不带按钮。</li>
+          <li><b>点击跳转</b>：推送、横幅、消息中心三处点击都跳到该场景固定的页面；用户未登录时先进登录页，登录后回到目标页。</li>
+          <li><b>内容</b>：站内信和极光推送共用同一份标题和内容，参数在发送时替换为实际值。</li>
+          <li>本期不做优先级、静默时段、按优先级频控等规则，触发即发送（场景自身的频控除外，见第 5 节）。</li>
+        </ul>
+
+        <h3>3. 页面功能</h3>
+        <ul>
+          <li><b>列表</b>：展示场景名称、点击跳转、消息中心分类、触发条件、发送开关、操作；可按场景名称、消息中心分类筛选。</li>
+          <li><b>发送开关</b>：列表和编辑页均可切换；关闭后该场景不再发送站内信和极光推送。</li>
+          <li><b>查看</b>：打开详情抽屉，所有字段只读。</li>
+          <li><b>编辑</b>：只能修改标题、内容、发送开关；右侧实时预览极光推送、应用内横幅、消息中心三种效果。</li>
+          <li>不提供新增、删除。模板由开发在场景上线时初始化，消息 Code 与触发逻辑在代码中绑定。</li>
+        </ul>
+
+        <h3>4. 字段说明</h3>
+        <table class="spec-t">
+          <thead><tr><th>字段</th><th>说明</th><th>后台可改</th></tr></thead>
+          <tbody>
+            <tr><td>场景名称</td><td>场景的中文名称</td><td>否</td></tr>
+            <tr><td>消息Code</td><td>代码查找模板用的唯一标识，只在查看 / 编辑页展示</td><td>否</td></tr>
+            <tr><td>消息中心分类</td><td>交易 / 活动 / 其他，决定消息出现在 App 消息中心哪个标签</td><td>否</td></tr>
+            <tr><td>触发条件</td><td>什么情况下发送</td><td>否</td></tr>
+            <tr><td>频控</td><td>同一用户同一场景的发送次数限制</td><td>否</td></tr>
+            <tr><td>点击跳转</td><td>点击后打开的 App 页面</td><td>否</td></tr>
+            <tr><td>发送开关</td><td>开 = 发送；关 = 不发送</td><td>是</td></tr>
+            <tr><td>标题</td><td>必填，支持参数</td><td>是</td></tr>
+            <tr><td>内容</td><td>必填，支持参数；点击参数可插入到光标位置</td><td>是</td></tr>
+          </tbody>
+        </table>
+
+        <h3>5. 场景清单</h3>
+        <div style="overflow-x:auto"><table class="spec-t" id="specList"></table></div>
+
+        <h3>6. 参数说明</h3>
+        <table class="spec-t">
+          <thead><tr><th>参数</th><th>含义</th><th>示例</th></tr></thead>
+          <tbody id="specVars"></tbody>
+        </table>
+
+      </div>
+    </div>
+</div></div>
+
+<div class="mask" id="mask" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="dh"><span id="dTitle">新增消息模板</span><a onclick="closeDrawer()" style="color:#909399;font-size:18px">×</a></div>
+  <div class="db">
+    <div class="form" id="form">
+      <div class="sec">
+        <div class="sec-t">场景信息 <span class="muted" style="font-weight:400;font-size:12px">由开发配置，后台只读</span></div>
+        <div class="info" id="info"></div>
+        <input type="hidden" id="fSend"><input type="hidden" id="fCat">
+      </div>
+
+      <div class="sec">
+        <div class="sec-t">发送开关</div>
+        <div class="f"><label>发送开关</label><div class="ctl" style="padding-top:6px"><span class="switch" id="fOn" onclick="if(!this.dataset.ro)this.classList.toggle('on')"></span><div class="hint">关闭后该场景不再发送站内信和极光推送</div></div></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-t">内容</div>
+        <div class="f"><label><span class="req">*</span>标题</label><div class="ctl"><input id="fTitle" oninput="pv()"></div></div>
+        <div class="f" style="margin-top:12px"><label><span class="req">*</span>内容</label><div class="ctl"><textarea id="fBody" rows="3" oninput="pv()"></textarea>
+          <div class="hint">站内信和极光推送使用同一份标题和内容。点击插入参数：</div>
+          <div class="vars" id="vars"></div></div></div>
+      </div>
+
+      <input type="hidden" id="fBanner"><input type="hidden" id="fBtn"><input type="hidden" id="fJump">
+    </div>
+    <div class="preview">
+      <div class="pv-t">极光推送（App 不在前台）</div>
+      <div class="phone"><div class="lock"><div class="time">9:41</div><div id="pvPush"></div></div></div>
+      <div class="pv-t">应用内横幅（App 在前台）</div>
+      <div class="phone"><div class="appscr" id="pvBanner"></div></div>
+      <div class="pv-t">消息中心</div>
+      <div id="pvMc"></div>
+    </div>
+  </div>
+  <div class="df"><button class="btn" onclick="closeDrawer()">取 消</button> <button class="btn btn-primary" onclick="save()">保 存</button></div>
+</div>
+<div class="toast" id="toast">保存成功（原型演示，不会写入系统）</div>
+
+<script>
+const VARS=['{userUid}','{tradeAccountId}','{symbol}','{orderDirection}','{tradeVolume}','{price}','{orderNo}','{marginRatio}','{amount}','{currency}','{available}','{reason}','{profit}','{closeType}','{progress}','{unlocked}','{remainVolume}','{remain}','{expireDate}'];
+const SAMPLE={'{userUid}':'8830221','{tradeAccountId}':'MT8823417','{symbol}':'XAUUSD','{orderDirection}':'买入','{tradeVolume}':'0.5','{price}':'2,345.60','{orderNo}':'OD2026113000123','{marginRatio}':'48%','{amount}':'1,000','{currency}':'USDC','{available}':'2,350.00','{reason}':'银行卡信息有误','{profit}':'+200.00','{closeType}':'止盈','{progress}':'50','{unlocked}':'500','{remainVolume}':'12','{remain}':'1,000','{expireDate}':'12月3日'};
+const PAGES={
+ '交易页':{path:'mullet://trade',params:[]},
+ '交易页-持仓':{path:'mullet://trade',params:['tab=position','symbol={symbol}']},
+ '下单页面':{path:'mullet://trade/order',params:['symbol={symbol}','direction={orderDirection}','volume={tradeVolume}','price={price}']},
+ '资产页':{path:'mullet://assets',params:['account={tradeAccountId}']},
+ '历史持仓':{path:'mullet://trade/history',params:['tab=position','orderNo={orderNo}']},
+ '委托单详情页':{path:'mullet://order/detail',params:['orderNo={orderNo}']},
+ '资金记录详情':{path:'mullet://funds/record',params:['orderNo={orderNo}']},
+ '入金详情页':{path:'mullet://deposit/detail',params:['orderNo={orderNo}']},
+ '入金页面':{path:'mullet://deposit',params:['amount=1000']},
+ '认证页':{path:'mullet://kyc',params:[]},
+ '消息详情':{path:'mullet://message/detail',params:['msgId={msgId}']}
+};
+function link(name){const p=PAGES[name];if(!p)return '';return p.path+(p.params.length?'?'+p.params.join('&'):'')}
+const PRI_RULE={
+ P0:'安全与风控：不受频控和静默时段限制；用户<b>不能关闭</b>推送；对应弹窗第 1 级。',
+ P1:'交易与资金结果：不受频控；静默时段（23:00–08:00）<b>照常推送</b>；用户可关闭推送，站内信保留。',
+ P2:'权益到账与到期：每人每天最多 2 条推送；静默时段推送<b>顺延到 08:00</b>；可关闭。',
+ P3:'营销召回：每人每天最多 1 条、每周最多 4 条推送；静默时段顺延；可关闭。',
+ P4:'资讯公告：默认只写站内信，订阅公告的用户才推送。'};
+const BANNER_IC={success:'M',risk:'!',fail:'✕',promo:'★'};
+let data=[
+ {id:'TR07',name:'仓位风险预警',code:'insufficient_margin_account',cat:'交易',send:'先站内信不在线再站外推送',trig:'保证金率跌破预警线（建议 50% 档）',target:'有持仓',freq:'每档 1 条，回到安全线以上后重置',expire:'保证金率恢复后标记「已解除」',banner:'risk',btn:'去存入',jump:'资产页',title:'保证金不足，仓位有强平风险',body:'账户 {tradeAccountId} 保证金率已降至 {marginRatio}，请及时存入资金或减仓。',on:true,v1:true},
+ {id:'TR08',name:'强制平仓',code:'forced_liquidation',cat:'交易',send:'先站内信不在线再站外推送',trig:'触发强平',target:'有持仓',freq:'每次 1 条',expire:'',banner:'fail',btn:'查看详情',jump:'历史持仓',title:'仓位已被强制平仓',body:'{symbol} {orderDirection} {tradeVolume} 手因保证金不足，已按 {price} 强制平仓。',on:true,v1:true},
+ {id:'FD08',name:'出金成功',code:'withdraw_success',cat:'交易',send:'先站内信不在线再站外推送',trig:'支付渠道确认出金到账',target:'有成功出金订单的用户',freq:'每笔 1 条',expire:'',banner:'success',btn:'查看详情',jump:'资金记录详情',title:'出金成功：{amount} {currency}',body:'资金已转出至您的收款账户，请注意查收。订单号 {orderNo}。',on:false,v1:true,isNew:true},
+ {id:'FD02',name:'首次存入到账',code:'first_deposit_success',cat:'交易',send:'先站内信不在线再站外推送',trig:'首次存入成功',target:'全部',freq:'每笔 1 条',expire:'',banner:'success',btn:'开始交易',jump:'交易页',title:'首笔入金已到账',body:'{amount} {currency} 已到账，可用余额 {available} {currency}，现在可以开始交易。',on:false,v1:true,isNew:true},
+ {id:'FD10',name:'常规存入到账',code:'account_deposit',cat:'交易',send:'先站内信不在线再站外推送',trig:'存入成功（非首次）',target:'全部',freq:'每笔 1 条',expire:'',banner:'success',btn:'开始交易',jump:'交易页',title:'入金已到账',body:'{amount} {currency} 已到账，可用余额 {available} {currency}。',on:true,v1:true},
+ {id:'FD09',name:'出金未完成',code:'withdraw_rejected',cat:'交易',send:'先站内信不在线再站外推送',trig:'出金申请被驳回',target:'有失败或被驳回出金订单的用户',freq:'每笔 1 条',expire:'',banner:'fail',btn:'查看原因',jump:'资金记录详情',title:'出金未成功',body:'订单 {orderNo} 未通过：{reason}。资金已退回交易账户。',on:false,v1:true,isNew:true},
+ {id:'TR02',name:'限价单成交',code:'order_trade_success',cat:'交易',send:'先站内信不在线再站外推送',trig:'挂单触价成交',target:'有挂单',freq:'每笔；1 分钟内多笔合并',expire:'',banner:'success',btn:'查看持仓',jump:'交易页',title:'限价单已成交',body:'{symbol} {orderDirection} {tradeVolume} 手，成交价 {price}。',on:false,v1:true},
+ {id:'TR04',name:'委托失败',code:'order_trade_fail',cat:'交易',send:'先站内信不在线再站外推送',trig:'系统或行情原因未成交',target:'有挂单',freq:'每笔 1 条',expire:'',banner:'fail',btn:'重新下单',jump:'交易页',title:'委托单未成交',body:'{symbol} {orderDirection} 限价单因{reason}未成交，已撤销。',on:true,v1:true},
+ {id:'TR06',name:'止盈止损成交',code:'sl_tp_close',cat:'交易',send:'先站内信不在线再站外推送',trig:'止盈或止损价被触发，持仓平仓成交',target:'有持仓',freq:'每笔 1 条',expire:'',banner:'success',btn:'查看复盘',jump:'委托单详情页',title:'{closeType}已触发',body:'{symbol} {orderDirection} {tradeVolume} 手已按 {price} 平仓，盈亏 {profit} USD。',on:false,v1:true,isNew:true},
+ {id:'FD05',name:'入金订单已取消',code:'deposit_order_cancel',cat:'交易',send:'先站内信不在线再站外推送',trig:'未支付超时关闭或用户主动取消',target:'订单已取消的用户',freq:'每单 1 条',expire:'',banner:'fail',btn:'查看订单',jump:'入金详情页',title:'入金订单已取消',body:'订单 {orderNo} 已取消：{reason}。如已付款，请联系客服。',on:false,v1:true,isNew:true},
+ {id:'MK01',name:'注册未认证提醒',code:'kyc_remind',cat:'其他',send:'先站内信不在线再站外推送',trig:'注册后 24 小时、72 小时仍未完成认证',target:'新用户 · 未认证',freq:'最多 2 次',expire:'认证后标记「已完成」',banner:'promo',btn:'去认证',jump:'认证页',title:'完成实名认证，开始交易',body:'认证只需 1 分钟，完成后即可入金交易。',on:false,v1:true,isNew:true},
+ {id:'MK06',name:'赠金解锁进度',code:'bonus_unlock_progress',cat:'活动',send:'先站内信不在线再站外推送',trig:'解锁进度达到 50%、80%、100%',target:'有赠金任务',freq:'每个节点 1 次',expire:'',banner:'promo',btn:'去交易',jump:'交易页',title:'赠金已解锁 {progress}%',body:'已解锁 ${unlocked}，再交易 {remainVolume} 手可全部解锁。',on:false,v1:true,isNew:true},
+ {id:'MK07',name:'赠金即将过期',code:'bonus_expire_remind',cat:'活动',send:'先站内信不在线再站外推送',trig:'到期前 3 天、1 天仍未解锁完',target:'有赠金任务',freq:'每档 1 次',expire:'解锁完成后失效',banner:'promo',btn:'去交易',jump:'交易页',title:'赠金即将过期',body:'${remain} 赠金将于 {expireDate} 过期，再交易 {remainVolume} 手即可解锁。',on:false,v1:true,isNew:true},
+ {id:'MK04',name:'模拟盘盈利转实盘',code:'demo_profit_to_live',cat:'其他',send:'先站内信不在线再站外推送',trig:'模拟盘累计盈利 ≥ $500 或连续 3 笔盈利',target:'未入金',freq:'每 7 天最多 1 次',expire:'入金后失效',banner:'promo',btn:'去存入',jump:'入金页面',title:'模拟盘已盈利 ${profit}',body:'试试用真实账户交易。模拟收益不代表实盘表现。',on:false,v1:true,isNew:true}
+];
+let editIdx=-1,client='inbox',buf={};
+
+function $(i){return document.getElementById(i)}
+function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function fill(s){return esc(s).replace(/\{[a-zA-Z]+\}/g,m=>SAMPLE[m]||m)}
+
+function render(){
+  const qc='',qs=$('qScene').value.trim(),qt=$('qCat').value,qo='';
+  const rows=data.map((d,i)=>({d,i})).filter(({d})=>
+    (!qc||d.code.toLowerCase().includes(qc))&&(!qs||d.name.includes(qs))&&(!qt||d.cat===qt)&&
+    (!qo||(qo==='v1'?d.v1:!d.v1)));
+  $('tb').innerHTML=rows.map(({d,i})=>`<tr>
+    <td>${d.name?esc(d.name)+(d.isNew?'':''):`<span class="muted">${esc(d.remark||'')}</span>`}</td>
+    <td>${esc(d.jump)}</td>
+    <td>${d.cat}</td>
+    <td style="max-width:220px">${esc(d.trig)||'<span class="muted">—</span>'}</td>
+    <td><span class="switch ${d.on?'on':''}" onclick="data[${i}].on=!data[${i}].on;render()"></span></td>
+    <td class="ops"><a onclick="openDrawer(${i},true)">查看</a><a onclick="openDrawer(${i})">编辑</a></td>
+  </tr>`).join('')||'<tr><td colspan="6" class="empty">暂无数据</td></tr>';
+  $('total').textContent='共 '+rows.length+' 条';
+  
+}
+function clearQ(){['qScene'].forEach(i=>$(i).value='');['qCat'].forEach(i=>$(i).value='');render()}
+
+function openDrawer(i,view){
+  editIdx=i;const d=data[i];
+  $('dTitle').textContent=(view?'查看':'编辑')+'：'+d.name;
+  $('info').innerHTML=[['场景名称',d.name],['消息Code','<span class="code">'+esc(d.code)+'</span>'],['消息中心分类',d.cat],['触发条件',d.trig],['频控',d.freq],['点击跳转',d.jump],['发送渠道','站内信 + 极光推送（App 在前台时显示横幅）']]
+    .map(([k,v])=>`<dt>${k}</dt><dd>${k==='消息Code'?v:esc(v)}</dd>`).join('');
+  $('fSend').value=d.send;$('fCat').value=d.cat;
+  $('fBanner').value=d.banner||'success';$('fBtn').value=d.btn||'';
+  $('fJump').value=d.jump||'交易页';
+  $('fTitle').value=d.title||'';$('fBody').value=d.body||'';
+  $('fOn').classList.toggle('on',!!d.on);if(view)$('fOn').dataset.ro=1;else delete $('fOn').dataset.ro;
+  document.querySelectorAll('#form input,#form select,#form textarea').forEach(e=>e.disabled=!!view);
+  document.querySelector('.df .btn-primary').style.display=view?'none':'';
+  pv();
+  $('mask').classList.add('open');$('drawer').classList.add('open');
+}
+function closeDrawer(){$('mask').classList.remove('open');$('drawer').classList.remove('open')}
+function save(){
+  Object.assign(data[editIdx],{title:$('fTitle').value,body:$('fBody').value,on:$('fOn').classList.contains('on')});
+  closeDrawer();render();renderSpec();$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',1800);
+}
+function jumpInfo(){const p=PAGES[$('fJump').value];$('jumpBox').innerHTML='跳转链接：<code>'+esc(link($('fJump').value))+'</code><br>携带参数：'+(p.params.length?p.params.map(x=>'<code>'+esc(x)+'</code>').join('、'):'无')+'<br>推送、横幅、消息中心三处点击都跳到这里；用户未登录时先进登录页，登录后回到该页。'}
+function setClient(c){return;if(buf[client]){buf[client]={title:$('fTitle').value,body:$('fBody').value}}client=c;if(buf[c]){$('fTitle').value=buf[c].title;$('fBody').value=buf[c].body;pv()}document.querySelectorAll('#clientTabs span').forEach(s=>s.classList.toggle('on',s.dataset.c===c))}
+
+$('vars').innerHTML=VARS.map(v=>`<span onclick="ins('${v}')">${v}</span>`).join('');
+function ins(v){const t=$('fBody');if(t.disabled)return;const p=t.selectionStart||t.value.length;t.value=t.value.slice(0,p)+v+t.value.slice(t.selectionEnd||p);t.focus();pv()}
+
+function pv(){
+  const cur={title:$('fTitle').value,body:$('fBody').value};
+  const ib=cur,pb=cur;
+  const ph='<span style="color:#999">标题</span>',pb2='<span style="color:#999">内容</span>';
+  const title=fill(ib.title)||ph,body=fill(ib.body)||pb2,ptitle=fill(pb.title)||ph,pbody=fill(pb.body)||pb2;
+  const send=$('fSend').value,b='success',btn='';
+  $('pvPush').innerHTML=send==='站内信'?'<div class="empty" style="color:#aaa">发送类型为「站内信」，不发极光推送</div>':
+    `<div class="push"><div class="app"><span class="ic">M</span>MULLET · 现在</div><div class="tt">${ptitle}</div><div class="bd">${pbody}</div></div><div class="tap">点击 → ${esc($('fJump').value)}</div>`;
+  $('pvBanner').innerHTML=(send==='站内信'||b==='none')?'<div class="empty">不显示横幅</div>':
+    `<div class="banner b-${b}"><div class="bi">${BANNER_IC[b]}</div><div class="bt"><b>${title}</b><p>${body}</p></div>${btn?`<div class="act">${btn} ›</div>`:''}</div><div class="tap" style="color:#909399">点击 → ${esc($('fJump').value)}</div>`;
+  $('pvMc').innerHTML=send==='站外推送'?'<div class="empty">发送类型为「站外推送」，不写入消息中心</div>':
+    `<div class="mc"><div class="cat">${$('fCat').value} · 刚刚</div><b>${title}</b><p>${body}</p>${btn?`<span class="go">${btn} ›</span>`:''}</div>`;
+}
+
+const VAR_DESC={"{userUid}": "用户 UID", "{tradeAccountId}": "交易账号", "{symbol}": "交易品种", "{orderDirection}": "方向（买入 / 卖出）", "{tradeVolume}": "手数", "{price}": "成交 / 强平价格", "{orderNo}": "订单号", "{marginRatio}": "保证金率", "{amount}": "金额", "{currency}": "币种", "{available}": "可用余额", "{reason}": "原因（失败 / 驳回 / 取消）", "{profit}": "盈亏金额", "{closeType}": "平仓类型（止盈 / 止损）", "{progress}": "赠金解锁进度（%）", "{unlocked}": "已解锁赠金金额", "{remainVolume}": "剩余需交易手数", "{remain}": "剩余赠金金额", "{expireDate}": "赠金到期日"};
+function renderSpec(){
+  $('specList').innerHTML='<thead><tr><th>场景名称</th><th>消息Code</th><th>分类</th><th>触发条件</th><th>频控</th><th>点击跳转</th><th>标题</th><th>内容</th></tr></thead><tbody>'+
+    data.map(d=>`<tr><td>${esc(d.name)}</td><td class="code">${esc(d.code)}</td><td>${esc(d.cat)}</td><td>${esc(d.trig)}</td><td>${esc(d.freq)}</td><td>${esc(d.jump)}</td><td>${esc(d.title)}</td><td>${esc(d.body)}</td></tr>`).join('')+'</tbody>';
+  $('specVars').innerHTML=VARS.map(v=>`<tr><td class="code">${v}</td><td>${VAR_DESC[v]||''}</td><td>${esc(SAMPLE[v]||'')}</td></tr>`).join('');
+}
+render();renderSpec();
+</script>
+<script src="/assets/proto-home.js"></script>
+</body>
+</html>
