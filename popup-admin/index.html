@@ -113,12 +113,11 @@ select.inp{height:40px}
       <div class="fi"><label for="fn"><em>*</em> 弹窗名称</label><div><input class="inp" id="fn" maxlength="20" placeholder="仅后台可见，如：新人首存加赠"><div class="err" id="en"></div></div></div>
       <div class="fi"><label><em>*</em> 弹窗图片</label><div>
         <label class="up" id="up" tabindex="0"><b>+</b><span>上传图片</span><input type="file" id="ff" accept="image/png,image/jpeg" hidden></label>
-        <div class="hint">JPG / PNG，≤2MB，建议 750×1000。倒计时、文案、按钮都做在图里</div>
+        <div class="hint">JPG / PNG，≤2MB，建议 750×1000</div>
         <div class="err" id="ei"></div></div></div>
       <div class="fi"><label for="fl">跳转链接</label><div><input class="inp" id="fl" maxlength="500" placeholder="App 内页面路由或 H5 地址"><div class="hint">选填，不填默认跳转入金页。未登录用户点击先跳登录页</div><div class="err" id="el"></div></div></div>
-      <div class="fi"><label for="fa"><em>*</em> 投放人群</label><div><select class="inp" id="fa"><option value="all">全部用户</option></select><div class="hint">含未登录用户。后续可扩展未入金 / 已入金等选项</div></div></div>
-      <div class="fi"><label for="fw"><em>*</em> 弹出时机</label><div><select class="inp" id="fw"><option value="launch">每次启动 App</option></select><div class="hint">冷启动进入首页时弹出。后续可扩展每天一次等选项</div></div></div>
-      <div class="fi"><label>关闭选项</label><div class="fixed">弹窗下方固定展示「今日不再提示」勾选框</div></div>
+      <div class="fi"><label for="fa"><em>*</em> 投放人群</label><div><select class="inp" id="fa"><option value="all">全部用户</option></select></div></div>
+      <div class="fi"><label for="fw"><em>*</em> 弹出时机</label><div><select class="inp" id="fw"><option value="launch">每次启动 App</option></select></div></div>
     </div>
     <footer><button class="btn" id="cancel">取消</button><button class="btn pri" id="save">保存</button></footer>
   </div>
