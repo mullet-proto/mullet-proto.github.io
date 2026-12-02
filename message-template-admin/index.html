@@ -131,7 +131,7 @@ tr:hover td{background:#f5f7fa}
         <h2 style="font-size:18px;margin-bottom:16px">消息模板</h2>
         <div class="search">
           <div><label>场景名称</label><input id="qScene" placeholder="请输入场景名称" style="width:120px"></div>
-          <div><label>消息中心分类</label><select id="qCat" style="width:110px"><option value="">全部</option><option>交易</option><option>活动</option><option>公告</option><option>其他</option></select></div>
+          <div><label>消息中心分类</label><select id="qCat" style="width:110px"><option value="">全部</option><option>交易</option><option>其他</option></select></div>
           <button class="btn btn-primary" onclick="render()">搜 索</button>
           <button class="btn" onclick="clearQ()">清 空</button>
         </div>
@@ -153,7 +153,7 @@ tr:hover td{background:#f5f7fa}
 
         <h3>2. 发送规则</h3>
         <ul>
-          <li><b>站内信</b>：每个场景都写入 App 消息中心，按「消息中心分类」归入交易 / 活动 / 其他标签。</li>
+          <li><b>站内信</b>：每个场景都写入 App 消息中心，按「消息中心分类」归入交易 / 其他标签。</li>
           <li><b>极光推送</b>：App 不在前台时发送；App 在前台时不发系统推送，改为应用内横幅。</li>
           <li><b>横幅</b>：所有场景统一一种样式（白底、左侧黄线、Mullet 标志），不按场景区分颜色，不带按钮。</li>
           <li><b>点击跳转</b>：推送、横幅、消息中心三处点击都跳到该场景固定的页面；用户未登录时先进登录页，登录后回到目标页。</li>
@@ -176,7 +176,7 @@ tr:hover td{background:#f5f7fa}
           <tbody>
             <tr><td>场景名称</td><td>场景的中文名称</td><td>否</td></tr>
             <tr><td>消息Code</td><td>代码查找模板用的唯一标识，只在查看 / 编辑页展示</td><td>否</td></tr>
-            <tr><td>消息中心分类</td><td>交易 / 活动 / 其他，决定消息出现在 App 消息中心哪个标签</td><td>否</td></tr>
+            <tr><td>消息中心分类</td><td>交易 / 其他，决定消息出现在 App 消息中心哪个标签</td><td>否</td></tr>
             <tr><td>触发条件</td><td>什么情况下发送</td><td>否</td></tr>
             <tr><td>频控</td><td>同一用户同一场景的发送次数限制</td><td>否</td></tr>
             <tr><td>点击跳转</td><td>点击后打开的 App 页面</td><td>否</td></tr>
@@ -274,8 +274,8 @@ let data=[
  {id:'TR06',name:'止盈止损成交',code:'sl_tp_close',cat:'交易',send:'先站内信不在线再站外推送',trig:'止盈或止损价被触发，持仓平仓成交',target:'有持仓',freq:'每笔 1 条',expire:'',banner:'success',btn:'查看复盘',jump:'委托单详情页',title:'{closeType}已触发',body:'{symbol} {orderDirection} {tradeVolume} 手已按 {price} 平仓，盈亏 {profit} USD。',on:false,v1:true,isNew:true},
  {id:'FD05',name:'入金订单已取消',code:'deposit_order_cancel',cat:'交易',send:'先站内信不在线再站外推送',trig:'未支付超时关闭或用户主动取消',target:'订单已取消的用户',freq:'每单 1 条',expire:'',banner:'fail',btn:'查看订单',jump:'入金详情页',title:'入金订单已取消',body:'订单 {orderNo} 已取消：{reason}。如已付款，请联系客服。',on:false,v1:true,isNew:true},
  {id:'MK01',name:'注册未认证提醒',code:'kyc_remind',cat:'其他',send:'先站内信不在线再站外推送',trig:'注册后 24 小时、72 小时仍未完成认证',target:'新用户 · 未认证',freq:'最多 2 次',expire:'认证后标记「已完成」',banner:'promo',btn:'去认证',jump:'认证页',title:'完成实名认证，开始交易',body:'认证只需 1 分钟，完成后即可入金交易。',on:false,v1:true,isNew:true},
- {id:'MK06',name:'赠金解锁进度',code:'bonus_unlock_progress',cat:'活动',send:'先站内信不在线再站外推送',trig:'解锁进度达到 50%、80%、100%',target:'有赠金任务',freq:'每个节点 1 次',expire:'',banner:'promo',btn:'去交易',jump:'交易页',title:'赠金已解锁 {progress}%',body:'已解锁 ${unlocked}，再交易 {remainVolume} 手可全部解锁。',on:false,v1:true,isNew:true},
- {id:'MK07',name:'赠金即将过期',code:'bonus_expire_remind',cat:'活动',send:'先站内信不在线再站外推送',trig:'到期前 3 天、1 天仍未解锁完',target:'有赠金任务',freq:'每档 1 次',expire:'解锁完成后失效',banner:'promo',btn:'去交易',jump:'交易页',title:'赠金即将过期',body:'${remain} 赠金将于 {expireDate} 过期，再交易 {remainVolume} 手即可解锁。',on:false,v1:true,isNew:true},
+ {id:'MK06',name:'赠金解锁进度',code:'bonus_unlock_progress',cat:'其他',send:'先站内信不在线再站外推送',trig:'解锁进度达到 50%、80%、100%',target:'有赠金任务',freq:'每个节点 1 次',expire:'',banner:'promo',btn:'去交易',jump:'交易页',title:'赠金已解锁 {progress}%',body:'已解锁 ${unlocked}，再交易 {remainVolume} 手可全部解锁。',on:false,v1:true,isNew:true},
+ {id:'MK07',name:'赠金即将过期',code:'bonus_expire_remind',cat:'其他',send:'先站内信不在线再站外推送',trig:'到期前 3 天、1 天仍未解锁完',target:'有赠金任务',freq:'每档 1 次',expire:'解锁完成后失效',banner:'promo',btn:'去交易',jump:'交易页',title:'赠金即将过期',body:'${remain} 赠金将于 {expireDate} 过期，再交易 {remainVolume} 手即可解锁。',on:false,v1:true,isNew:true},
  {id:'MK04',name:'模拟盘盈利转实盘',code:'demo_profit_to_live',cat:'其他',send:'先站内信不在线再站外推送',trig:'模拟盘累计盈利 ≥ $500 或连续 3 笔盈利',target:'未入金',freq:'每 7 天最多 1 次',expire:'入金后失效',banner:'promo',btn:'去存入',jump:'入金页面',title:'模拟盘已盈利 ${profit}',body:'试试用真实账户交易。模拟收益不代表实盘表现。',on:false,v1:true,isNew:true}
 ];
 let editIdx=-1,client='inbox',buf={};
