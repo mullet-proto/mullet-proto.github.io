@@ -138,7 +138,7 @@ tr:hover td{background:#f5f7fa}
         
         <div style="overflow-x:auto"><table>
           <thead><tr>
-            <th>场景名称</th><th>跳转路由</th><th>跳转参数</th><th>消息中心分类</th><th>触发条件</th><th>发送开关</th><th>操作</th>
+            <th>场景名称</th><th>点击跳转</th><th>消息中心分类</th><th>触发条件</th><th>发送开关</th><th>操作</th>
           </tr></thead>
           <tbody id="tb"></tbody>
         </table></div>
@@ -242,17 +242,19 @@ tr:hover td{background:#f5f7fa}
 const VARS=['{userUid}','{tradeAccountId}','{symbol}','{orderDirection}','{tradeVolume}','{price}','{orderNo}','{marginRatio}','{amount}','{currency}','{available}','{reason}','{profit}','{closeType}','{progress}','{unlocked}','{remainVolume}','{remain}','{expireDate}','{stopLine}','{cardTail}','{serialNo}'];
 const SAMPLE={'{userUid}':'8830221','{tradeAccountId}':'MT8823417','{symbol}':'XAUUSD','{orderDirection}':'买入','{tradeVolume}':'0.5','{price}':'2,345.60','{orderNo}':'OD2026113000123','{marginRatio}':'48%','{amount}':'1,000','{currency}':'USD','{available}':'2,350.00','{reason}':'银行卡信息有误','{profit}':'+200.00','{closeType}':'止盈','{progress}':'50','{unlocked}':'500','{remainVolume}':'12','{remain}':'1,000','{expireDate}':'12月3日','{stopLine}':'30%','{cardTail}':'6688','{serialNo}':'WD20261202001'};
 const PAGES={
- '资产页':{route:'Assets',params:{}},
- '历史持仓':{route:'HistoryRecord',params:{tab:'position',orderNo:'{orderNo}'}},
- '资金记录详情':{route:'FundingRecordDetail',params:{orderNo:'{orderNo}'}},
- '交易页':{route:'Trade',params:{}},
- '交易页（指定品种）':{route:'Trade',params:{symbol:'{symbol}'}},
- '委托单详情页':{route:'OrderDetail',params:{id:'{orderNo}'}},
- '认证页':{route:'Kyc',params:{}},
- '入金页面':{route:'FundingDeposit',params:{}}
+ '交易页':{path:'mullet://trade',params:[]},
+ '交易页-持仓':{path:'mullet://trade',params:['tab=position','symbol={symbol}']},
+ '下单页面':{path:'mullet://trade/order',params:['symbol={symbol}','direction={orderDirection}','volume={tradeVolume}','price={price}']},
+ '资产页':{path:'mullet://assets',params:['account={tradeAccountId}']},
+ '历史持仓':{path:'mullet://trade/history',params:['tab=position','orderNo={orderNo}']},
+ '委托单详情页':{path:'mullet://order/detail',params:['orderNo={orderNo}']},
+ '资金记录详情':{path:'mullet://funds/record',params:['orderNo={orderNo}']},
+ '入金详情页':{path:'mullet://deposit/detail',params:['orderNo={orderNo}']},
+ '入金页面':{path:'mullet://deposit',params:['amount=1000']},
+ '认证页':{path:'mullet://kyc',params:[]},
+ '消息详情':{path:'mullet://message/detail',params:['msgId={msgId}']}
 };
-function routeOf(name){return (PAGES[name]||{}).route||''}
-function paramsOf(name){const p=(PAGES[name]||{}).params||{};return Object.keys(p).length?JSON.stringify(p):'{}'}
+function link(name){const p=PAGES[name];if(!p)return '';return p.path+(p.params.length?'?'+p.params.join('&'):'')}
 const PRI_RULE={
  P0:'安全与风控：不受频控和静默时段限制；用户<b>不能关闭</b>推送；对应弹窗第 1 级。',
  P1:'交易与资金结果：不受频控；静默时段（23:00–08:00）<b>照常推送</b>；用户可关闭推送，站内信保留。',
@@ -268,10 +270,10 @@ let data=[
  {id:'FD02',name:'首次存入到账',code:'first_deposit_success',cat:'交易',send:'先站内信不在线再站外推送',trig:'首次存入成功',target:'全部',freq:'每笔 1 条',expire:'',banner:'success',btn:'开始交易',jump:'交易页',title:'首次入金成功：{amount} {currency} 已到账',body:'您的首次入金已到账，当前可用余额 {available} {currency}。如参与首存活动，可在活动页查看赠金奖励。行情就在眼前，立即开启您的第一笔交易。',on:false,v1:true,isNew:true},
  {id:'FD10',name:'常规存入到账',code:'account_deposit',cat:'交易',send:'先站内信不在线再站外推送',trig:'存入成功（非首次）',target:'全部',freq:'每笔 1 条',expire:'',banner:'success',btn:'开始交易',jump:'交易页',title:'入金成功：{amount} {currency} 已到账',body:'您的交易账户 {tradeAccountId} 已入账 {amount} {currency}，当前可用余额 {available} {currency}。资金已就位，把握当下行情机会。',on:true,v1:true},
  {id:'FD09',name:'出金未完成',code:'withdraw_rejected',cat:'交易',send:'先站内信不在线再站外推送',trig:'出金申请被驳回',target:'有失败或被驳回出金订单的用户',freq:'每笔 1 条',expire:'',banner:'fail',btn:'查看原因',jump:'资金记录详情',title:'出金未完成',body:'您的出金订单 {orderNo} 未能完成，请在资金记录中查看订单详情。核对收款信息后可重新申请，如有疑问请联系客服。',on:false,v1:true,isNew:true},
- {id:'TR02',name:'限价单成交',code:'order_trade_success',cat:'交易',send:'先站内信不在线再站外推送',trig:'挂单触价成交',target:'有挂单',freq:'每笔；1 分钟内多笔合并',expire:'',banner:'success',btn:'查看持仓',jump:'交易页（指定品种）',title:'限价单已成交：{symbol} {orderDirection} {tradeVolume} 手',body:'委托价 {price} 已成交。可在持仓中设置或调整止盈止损，及时管理风险。',on:false,v1:true},
- {id:'TR04',name:'委托失败',code:'order_trade_fail',cat:'交易',send:'先站内信不在线再站外推送',trig:'系统或行情原因未成交',target:'有挂单',freq:'每笔 1 条',expire:'',banner:'fail',btn:'重新下单',jump:'交易页（指定品种）',title:'委托单成交失败',body:'您的 {symbol} {orderDirection} 限价委托因{reason}已撤销，资金未受影响。行情仍在继续，可随时重新下单。',on:true,v1:true},
+ {id:'TR02',name:'限价单成交',code:'order_trade_success',cat:'交易',send:'先站内信不在线再站外推送',trig:'挂单触价成交',target:'有挂单',freq:'每笔；1 分钟内多笔合并',expire:'',banner:'success',btn:'查看持仓',jump:'交易页',title:'限价单已成交：{symbol} {orderDirection} {tradeVolume} 手',body:'委托价 {price} 已成交。可在持仓中设置或调整止盈止损，及时管理风险。',on:false,v1:true},
+ {id:'TR04',name:'委托失败',code:'order_trade_fail',cat:'交易',send:'先站内信不在线再站外推送',trig:'系统或行情原因未成交',target:'有挂单',freq:'每笔 1 条',expire:'',banner:'fail',btn:'重新下单',jump:'交易页',title:'委托单成交失败',body:'您的 {symbol} {orderDirection} 限价委托因{reason}已撤销，资金未受影响。行情仍在继续，可随时重新下单。',on:true,v1:true},
  {id:'TR06',name:'止盈止损成交',code:'sl_tp_close',cat:'交易',send:'先站内信不在线再站外推送',trig:'止盈或止损价被触发，持仓平仓成交',target:'有持仓',freq:'每笔 1 条',expire:'',banner:'success',btn:'查看复盘',jump:'委托单详情页',title:'{closeType}已执行',body:'{symbol} {orderDirection} {tradeVolume} 手在 {price} {closeType}平仓，盈亏 {profit} USD。',on:false,v1:true,isNew:true},
- {id:'FD05',name:'法币入金订单已取消',code:'deposit_order_cancel',cat:'交易',send:'先站内信不在线再站外推送',trig:'未支付超时关闭或用户主动取消',target:'订单已取消的用户',freq:'每单 1 条',expire:'',banner:'fail',btn:'查看订单',jump:'资金记录详情',title:'法币入金订单已取消',body:'订单 {orderNo} 已取消。如已付款但尚未到账，请保留付款凭证并联系客服；如需继续入金，可重新发起。',on:false,v1:true,isNew:true},
+ {id:'FD05',name:'法币入金订单已取消',code:'deposit_order_cancel',cat:'交易',send:'先站内信不在线再站外推送',trig:'未支付超时关闭或用户主动取消',target:'订单已取消的用户',freq:'每单 1 条',expire:'',banner:'fail',btn:'查看订单',jump:'入金详情页',title:'法币入金订单已取消',body:'订单 {orderNo} 已取消。如已付款但尚未到账，请保留付款凭证并联系客服；如需继续入金，可重新发起。',on:false,v1:true,isNew:true},
  {id:'MK01',name:'注册未认证提醒',code:'kyc_remind',cat:'其他',send:'先站内信不在线再站外推送',trig:'注册后 24 小时、72 小时仍未完成认证',target:'新用户 · 未认证',freq:'最多 2 次',expire:'认证后标记「已完成」',banner:'promo',btn:'去认证',jump:'认证页',title:'还差 1 步，解锁首存 200% 加赠',body:'实名认证只需 1 分钟，认证后完成首次入金即可享 200% 赠金，存 $1,000 得 $2,000。',on:false,v1:true,isNew:true},
  {id:'MK06',name:'赠金解锁进度',code:'bonus_unlock_progress',cat:'其他',send:'先站内信不在线再站外推送',trig:'解锁进度达到 50%、80%、100%',target:'有赠金任务',freq:'每个节点 1 次',expire:'',banner:'promo',btn:'去交易',jump:'交易页',title:'赠金已解锁 {progress}%',body:'已解锁 ${unlocked} 赠金，继续交易即可解锁剩余部分。',on:false,v1:true,isNew:true},
  {id:'MK07',name:'赠金即将过期',code:'bonus_expire_remind',cat:'其他',send:'先站内信不在线再站外推送',trig:'到期前 3 天、1 天仍未解锁完',target:'有赠金任务',freq:'每档 1 次',expire:'解锁完成后失效',banner:'promo',btn:'去交易',jump:'交易页',title:'赠金将于 {expireDate} 过期',body:'还有 ${remain} 赠金待解锁，过期后将失效，抓紧交易，别让赠金白白溜走。',on:false,v1:true,isNew:true},
@@ -290,12 +292,12 @@ function render(){
     (!qo||(qo==='v1'?d.v1:!d.v1)));
   $('tb').innerHTML=rows.map(({d,i})=>`<tr>
     <td>${d.name?esc(d.name)+(d.isNew?'':''):`<span class="muted">${esc(d.remark||'')}</span>`}</td>
-    <td class="code">${esc(routeOf(d.jump))}</td><td class="code">${esc(paramsOf(d.jump))}</td>
+    <td>${esc(d.jump)}</td>
     <td>${d.cat}</td>
     <td style="max-width:220px">${esc(d.trig)||'<span class="muted">—</span>'}</td>
     <td><span class="switch ${d.on?'on':''}" onclick="data[${i}].on=!data[${i}].on;render()"></span></td>
     <td class="ops"><a onclick="openDrawer(${i},true)">查看</a><a onclick="openDrawer(${i})">编辑</a></td>
-  </tr>`).join('')||'<tr><td colspan="7" class="empty">暂无数据</td></tr>';
+  </tr>`).join('')||'<tr><td colspan="6" class="empty">暂无数据</td></tr>';
   $('total').textContent='共 '+rows.length+' 条';
   
 }
@@ -304,7 +306,7 @@ function clearQ(){['qScene'].forEach(i=>$(i).value='');['qCat'].forEach(i=>$(i).
 function openDrawer(i,view){
   editIdx=i;const d=data[i];
   $('dTitle').textContent=(view?'查看':'编辑')+'：'+d.name;
-  $('info').innerHTML=[['场景名称',d.name],['消息Code','<span class="code">'+esc(d.code)+'</span>'],['消息中心分类',d.cat],['触发条件',d.trig],['备注',d.freq],['点击跳转',d.jump],['跳转路由',routeOf(d.jump)],['跳转参数',paramsOf(d.jump)],['发送渠道','站内信 + 极光推送（App 在前台时显示横幅）']]
+  $('info').innerHTML=[['场景名称',d.name],['消息Code','<span class="code">'+esc(d.code)+'</span>'],['消息中心分类',d.cat],['触发条件',d.trig],['备注',d.freq],['点击跳转',d.jump],['发送渠道','站内信 + 极光推送（App 在前台时显示横幅）']]
     .map(([k,v])=>`<dt>${k}</dt><dd>${k==='消息Code'?v:esc(v)}</dd>`).join('');
   $('fSend').value=d.send;$('fCat').value=d.cat;
   $('fBanner').value=d.banner||'success';$('fBtn').value=d.btn||'';
@@ -321,7 +323,7 @@ function save(){
   Object.assign(data[editIdx],{title:$('fTitle').value,body:$('fBody').value,on:$('fOn').classList.contains('on')});
   closeDrawer();render();renderSpec();$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',1800);
 }
-function jumpInfo(){return;const p=PAGES[$('fJump').value];$('jumpBox').innerHTML='跳转链接：<code>'+esc(link($('fJump').value))+'</code><br>携带参数：'+(p.params.length?p.params.map(x=>'<code>'+esc(x)+'</code>').join('、'):'无')+'<br>推送、横幅、消息中心三处点击都跳到这里；用户未登录时先进登录页，登录后回到该页。'}
+function jumpInfo(){const p=PAGES[$('fJump').value];$('jumpBox').innerHTML='跳转链接：<code>'+esc(link($('fJump').value))+'</code><br>携带参数：'+(p.params.length?p.params.map(x=>'<code>'+esc(x)+'</code>').join('、'):'无')+'<br>推送、横幅、消息中心三处点击都跳到这里；用户未登录时先进登录页，登录后回到该页。'}
 function setClient(c){return;if(buf[client]){buf[client]={title:$('fTitle').value,body:$('fBody').value}}client=c;if(buf[c]){$('fTitle').value=buf[c].title;$('fBody').value=buf[c].body;pv()}document.querySelectorAll('#clientTabs span').forEach(s=>s.classList.toggle('on',s.dataset.c===c))}
 
 $('vars').innerHTML=VARS.map(v=>`<span onclick="ins('${v}')">${v}</span>`).join('');
@@ -343,8 +345,8 @@ function pv(){
 
 const VAR_DESC={"{userUid}": "用户 UID", "{tradeAccountId}": "交易账号", "{symbol}": "交易品种", "{orderDirection}": "方向（买入 / 卖出）", "{tradeVolume}": "手数", "{price}": "成交 / 强平价格", "{orderNo}": "订单号", "{marginRatio}": "保证金率", "{amount}": "金额", "{currency}": "币种", "{available}": "可用余额", "{reason}": "原因（失败 / 驳回 / 取消）", "{profit}": "盈亏金额", "{closeType}": "平仓类型（止盈 / 止损）", "{progress}": "赠金解锁进度（%）", "{unlocked}": "已解锁赠金金额", "{remainVolume}": "剩余需交易手数", "{remain}": "剩余赠金金额", "{expireDate}": "赠金到期日", "{stopLine}": "强平线（保证金率）", "{cardTail}": "收款账户尾号", "{serialNo}": "出金流水号"};
 function renderSpec(){
-  $('specList').innerHTML='<thead><tr><th>场景名称</th><th>消息Code</th><th>分类</th><th>触发条件</th><th>备注</th><th>点击跳转</th><th>跳转路由</th><th>跳转参数</th><th>标题</th><th>内容</th></tr></thead><tbody>'+
-    data.map(d=>`<tr><td>${esc(d.name)}</td><td class="code">${esc(d.code)}</td><td>${esc(d.cat)}</td><td>${esc(d.trig)}</td><td>${esc(d.freq)}</td><td>${esc(d.jump)}</td><td class="code">${esc(routeOf(d.jump))}</td><td class="code">${esc(paramsOf(d.jump))}</td><td>${esc(d.title)}</td><td>${esc(d.body)}</td></tr>`).join('')+'</tbody>';
+  $('specList').innerHTML='<thead><tr><th>场景名称</th><th>消息Code</th><th>分类</th><th>触发条件</th><th>备注</th><th>点击跳转</th><th>标题</th><th>内容</th></tr></thead><tbody>'+
+    data.map(d=>`<tr><td>${esc(d.name)}</td><td class="code">${esc(d.code)}</td><td>${esc(d.cat)}</td><td>${esc(d.trig)}</td><td>${esc(d.freq)}</td><td>${esc(d.jump)}</td><td>${esc(d.title)}</td><td>${esc(d.body)}</td></tr>`).join('')+'</tbody>';
   $('specVars').innerHTML=VARS.map(v=>`<tr><td class="code">${v}</td><td>${VAR_DESC[v]||''}</td><td>${esc(SAMPLE[v]||'')}</td></tr>`).join('');
 }
 render();renderSpec();
