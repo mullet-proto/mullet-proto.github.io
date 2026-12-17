@@ -60,6 +60,11 @@
   .group { font-size: 15px; color: #1f2329; margin: 8px 0 12px; }
   .group span { font-size: 12px; color: #86909c; font-weight: normal; }
   .group:not(:first-child) { margin-top: 28px; }
+  .done-box { margin-top: 28px; }
+  .done-box > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 6px; margin: 0 0 12px; user-select: none; }
+  .done-box > summary::-webkit-details-marker { display: none; }
+  .done-box > summary::before { content: ""; width: 0; height: 0; border-left: 6px solid #86909c; border-top: 5px solid transparent; border-bottom: 5px solid transparent; transition: transform .15s; }
+  .done-box[open] > summary::before { transform: rotate(90deg); }
 </style>
 </head>
 <body>
@@ -78,6 +83,16 @@
 
   <div class="card">
     <div>
+      <h2>Mullet · 4.8.0 App 测试问题修复原型<span class="status doing">进行中</span><span class="ver">v4.8.0</span></h2>
+      <p class="meta">
+        12-02 测试报告中排入 4.8.0 的修复：反手确认「开仓价」、平仓确认「预计盈亏」、历史成交补成交价、改单弹层价格小数位与快捷手数、「登录」统一、客服入口换客服系统 + 2 项技术项说明 · 更新于 2026-12-17 · <span class="path">/app-v480-fixes/</span>
+      </p>
+    </div>
+    <a class="open" href="./app-v480-fixes/index.html" target="_blank" rel="noopener">打开原型</a>
+  </div>
+
+  <div class="card">
+    <div>
       <h2>首页 200%赠金角标与赠金解锁进度<span class="status doing">进行中</span><span class="ver">v4.8.0</span></h2>
       <p class="meta">
         v4.8.0 需求：入金按钮「200%赠金」角标 + 赠金解锁进度卡片的展示规则、进度计算（累加、保留两位直接截取）、9 个场景对照 + 交互演示 · 更新于 2026-12-10 · <span class="path">/bonus-unlock/</span>
@@ -87,9 +102,16 @@
   </div>
 
 
+
+
+
+
+  <details class="done-box">
+    <summary class="group">已完成 <span>（8 个，按更新时间倒序，点击展开）</span></summary>
+
 <div class="card">
 <div>
-<h2>Mullet · 运营弹窗管理原型<span class="status doing">进行中</span><span class="ver">v4.7.0</span></h2>
+<h2>Mullet · 运营弹窗管理原型<span class="status done">已完成</span><span class="ver">v4.7.0</span></h2>
 <p class="meta">
 运营管理 → 弹窗管理：弹窗列表、新建（名称、图片、跳转链接、投放人群、弹出时机）、上下线、删除 + 规则说明 · 更新于 2026-12-02 · <span class="path">/popup-admin/</span>
 </p>
@@ -99,7 +121,7 @@
 
 <div class="card">
 <div>
-<h2>Mullet · 消息模板（推送场景）原型<span class="status doing">进行中</span><span class="ver">v4.7.0</span></h2>
+<h2>Mullet · 消息模板（推送场景）原型<span class="status done">已完成</span><span class="ver">v4.7.0</span></h2>
 <p class="meta">
 14 个推送场景的站内信 / 极光推送模板：列表、查看、编辑标题内容与发送开关、三端预览 + 需求说明 · 更新于 2026-12-01 · <span class="path">/message-template-admin/</span>
 </p>
@@ -109,7 +131,7 @@
 
   <div class="card">
     <div>
-      <h2>支付渠道管理 · APP渠道号配置原型<span class="status doing">进行中</span><span class="ver">v4.7.0</span></h2>
+      <h2>支付渠道管理 · APP渠道号配置原型<span class="status done">已完成</span><span class="ver">v4.7.0</span></h2>
       <p class="meta">
         按 APP 渠道包控制支付通道可用范围（展示APP渠道号列 + 配置渠道号）· 更新于 2026-11-25 · <span class="path">/payment-channel/</span>
       </p>
@@ -119,15 +141,13 @@
 
   <div class="card">
     <div>
-      <h2>Mullet · APP 版本管理原型<span class="status doing">进行中</span><span class="ver">v4.7.0</span></h2>
+      <h2>Mullet · APP 版本管理原型<span class="status done">已完成</span><span class="ver">v4.7.0</span></h2>
       <p class="meta">
         应用版本发布管理（含规则配置）· 更新于 2026-11-23 · <span class="path">/app-version-admin/</span>
       </p>
     </div>
     <a class="open" href="./app-version-admin/index.html" target="_blank" rel="noopener">打开原型</a>
   </div>
-
-  <h3 class="group">已完成 <span>（按更新时间倒序）</span></h3>
 
   <div class="card">
     <div>
@@ -169,6 +189,8 @@
     </div>
     <a class="open" href="./sms-code-admin/index.html" target="_blank" rel="noopener">打开原型</a>
   </div>
+
+  </details>
 
   <p class="empty">— 更多原型持续添加中 —</p>
 
