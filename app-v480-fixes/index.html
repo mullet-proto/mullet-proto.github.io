@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mullet 4.8.0 App 测试问题修复原型</title>
+<style>
+body{margin:0;background:#f0f2f5;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1320px;margin:0 auto;padding:24px}
+.main{display:flex;justify-content:center;margin-bottom:32px}
+.main>div{border-radius:12px;box-shadow:0 1px 4px rgba(0,21,41,.08)}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border:1px solid #E3E6EC;border-radius:10px;font-size:13px}
+.t th,.t td{padding:10px 12px;border-bottom:1px solid #E3E6EC;text-align:left;vertical-align:top;line-height:1.55}
+.t thead th{background:#F4F6FA;font-weight:600;color:#3B4252}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:none}
+h2.sec{font-size:18px;color:#1f2329;margin:0 0 6px;text-align:center}
+p.sub{text-align:center;color:#86909c;font-size:13px;margin:0 0 20px}
+.grid{display:flex;flex-wrap:wrap;gap:32px 28px;justify-content:center}
+.ph{margin:0;display:flex;flex-direction:column;gap:10px}
+.ph figcaption{font-size:14px;font-weight:600;color:#1f2329}
+.shell{width:390px;height:844px;border-radius:28px;overflow:hidden;box-shadow:0 0 0 8px #1f2329,0 8px 24px rgba(0,0,0,.18);margin:8px}
+@media (max-width:440px){.shell{transform:scale(.85);transform-origin:top left;margin-bottom:-120px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="main"><div style="width:100%;max-width:880px;box-sizing:border-box;padding:56px 56px 48px;background:#FFFFFF;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#1C2230;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="font-size:13px;color:#5B6475;letter-spacing:1px">MULLET APP · V4.8.0</div>
+<h1 style="margin:0;font-size:36px;line-height:1.25">4.8.0 需求原型</h1>
+<p style="margin:0;font-size:14px;color:#4A5263;line-height:1.6">来源：12-16《项目看板问题逐项答复》中标为「4.8.0 修复」的事项，共 8 项。其中 6 项有界面改动，下方逐一画出改后的样子（橙色虚线框为改动处）；2 项为技术项，无界面改动。</p>
+</div>
+<div style="display:flex;gap:12px">
+<div style="flex:1;border:1px solid #E3E6EC;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:2px"><span style="font-size:26px;font-weight:700">8</span><span style="font-size:12px;color:#5B6475">4.8.0 需求</span></div>
+<div style="flex:1;border:1px solid #E3E6EC;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:2px"><span style="font-size:26px;font-weight:700;color:#C2410C">6</span><span style="font-size:12px;color:#5B6475">界面改动（有原型）</span></div>
+<div style="flex:1;border:1px solid #E3E6EC;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:2px"><span style="font-size:26px;font-weight:700">2</span><span style="font-size:12px;color:#5B6475">技术项（无界面）</span></div>
+</div>
+<h2 style="margin:8px 0 0;font-size:18px">界面改动</h2>
+<table class="t">
+<thead><tr><th scope="col" style="width:7%">画板</th><th scope="col" style="width:9%">编号</th><th scope="col" style="width:22%">需求</th><th scope="col" style="width:62%">改动说明</th></tr></thead>
+<tbody>
+<tr><td>①</td><th scope="row">A-27</th><td>反手确认弹层文字</td><td>「反手订单」一行的「平仓价」改为「开仓价」</td></tr>
+<tr><td>②</td><th scope="row">A-28</th><td>平仓确认文案</td><td>「预计盈利」改为「预计盈亏」；数值按正负显示颜色（盈利绿、亏损红）</td></tr>
+<tr><td>③</td><th scope="row">A-03</th><td>历史成交补成交价</td><td>开仓记录的成交价由「--」改为实际成交价，与历史委托一致</td></tr>
+<tr><td>④</td><th scope="row">A-35</th><td>改单弹层与下单页统一</td><td>价格按品种小数位显示（如 EURUSD 五位小数）；快捷手数与下单页统一为 0.1／0.2／1／5</td></tr>
+<tr><td>⑤</td><th scope="row">A-24</th><td>「登陆」错字</td><td>交易页按钮与菜单页统一为「登录」</td></tr>
+<tr><td>⑥</td><th scope="row">A-13</th><td>客服入口替换</td><td>个人 Telegram 替换为 Betta 开发的客服系统，App 内直接打开客服会话；官网同步替换</td></tr>
+</tbody>
+</table>
+<h2 style="margin:8px 0 0;font-size:18px">技术项（无界面改动）</h2>
+<table class="t">
+<thead><tr><th scope="col" style="width:9%">编号</th><th scope="col" style="width:22%">需求</th><th scope="col" style="width:69%">说明与验收</th></tr></thead>
+<tbody>
+<tr><th scope="row">A-39</th><td>内存优化</td><td>12-16 真机实测约 590 MB，约为 MCPRIME（约 190 MB）的 3 倍。排查优化，验收以同机型真机实测为准；目标值：[待研发评估后定]</td></tr>
+<tr><th scope="row">iOS-1</th><td>正式包去调试残留</td><td>打正式包用 Release 配置，删除 RN 调试服务器、本地网络权限声明和临时排查入口</td></tr>
+</tbody>
+</table>
+<p style="margin:0;font-size:12px;color:#5B6475;line-height:1.6">原型中的品种、价格、手数均为示意数据。A-32（模拟盘提示条）经确认页面可下滑查看被遮挡内容，不是问题，不纳入 4.8.0。</p>
+</div></div>
+<h2 class="sec">界面改动原型</h2>
+<p class="sub">橙色虚线框为本版改动处；品种、价格、手数均为示意数据</p>
+<div class="grid">
+<figure class="ph"><figcaption>① A-27 反手确认弹层</figcaption><div class="shell"><div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F5F6F8;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#1C2230">
+<div style="padding:20px 16px 12px;background:#FFFFFF;display:flex;justify-content:space-between;align-items:center">
+<span style="font-size:18px;font-weight:600">EURUSD</span>
+<span style="font-size:13px;color:#5B6475">持仓</span>
+</div>
+<div style="margin:12px 16px;background:#FFFFFF;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between"><span style="font-weight:600">EURUSD <span style="color:#15803D;font-size:12px">做多 0.10 手</span></span><span style="color:#15803D;font-weight:600">+3.20 USD</span></div>
+<div style="font-size:12px;color:#5B6475">开仓价 1.08470　现价 1.08502</div>
+</div>
+<div style="position:absolute;inset:0;background:rgba(15,20,30,0.55)"></div>
+<div style="position:absolute;left:0;right:0;bottom:0;background:#FFFFFF;border-radius:20px 20px 0 0;padding:20px 20px 32px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<span style="font-size:17px;font-weight:600">反手确认</span>
+<button aria-label="关闭" style="width:44px;height:44px;border:none;background:none;color:#5B6475;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div style="font-size:13px;color:#4A5263;line-height:1.6">将平掉当前持仓，并以相同手数反方向开仓。</div>
+<div style="background:#F5F6F8;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="font-size:12px;color:#5B6475">平仓订单</div>
+<div style="display:flex;justify-content:space-between;font-size:14px"><span>EURUSD <span style="color:#15803D">做多</span> 0.10 手</span><span></span></div>
+<div style="display:flex;justify-content:space-between;font-size:14px"><span style="color:#5B6475">平仓价</span><span style="font-weight:600">1.08502</span></div>
+</div>
+<div style="position:relative;background:#F5F6F8;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="font-size:12px;color:#5B6475">反手订单</div>
+<div style="display:flex;justify-content:space-between;font-size:14px"><span>EURUSD <span style="color:#B91C1C">做空</span> 0.10 手</span><span></span></div>
+<div style="position:relative;display:flex;justify-content:space-between;font-size:14px;outline:2px dashed #EA580C;outline-offset:4px;border-radius:4px"><span style="color:#5B6475">开仓价</span><span style="font-weight:600">1.08502</span>
+<span style="position:absolute;right:-6px;top:-28px;background:#EA580C;color:#FFFFFF;font-size:11px;padding:2px 8px;border-radius:10px">A-27 原「平仓价」</span></div>
+</div>
+<div style="display:flex;gap:12px">
+<button style="flex:1;height:48px;border:1px solid #D5D9E0;background:#FFFFFF;border-radius:10px;font-size:15px;color:#1C2230;cursor:pointer">取消</button>
+<button style="flex:1;height:48px;border:none;background:#2F5BEA;border-radius:10px;font-size:15px;color:#FFFFFF;cursor:pointer">确认反手</button>
+</div>
+</div>
+</div></div></figure>
+<figure class="ph"><figcaption>② A-28 平仓确认 · 预计盈亏</figcaption><div class="shell"><div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F5F6F8;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#1C2230">
+<div style="padding:20px 16px 12px;background:#FFFFFF;display:flex;justify-content:space-between;align-items:center">
+<span style="font-size:18px;font-weight:600">持仓</span>
+<span style="font-size:13px;color:#5B6475">2 笔</span>
+</div>
+<div style="margin:12px 16px;background:#FFFFFF;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between"><span style="font-weight:600">XAUUSD <span style="color:#B91C1C;font-size:12px">做空 0.01 手</span></span><span style="color:#B91C1C;font-weight:600">-0.12 USD</span></div>
+<div style="font-size:12px;color:#5B6475">开仓价 2650.10　现价 2650.22</div>
+</div>
+<div style="position:absolute;inset:0;background:rgba(15,20,30,0.55)"></div>
+<div style="position:absolute;left:24px;right:24px;top:230px;background:#FFFFFF;border-radius:16px;padding:22px 20px 20px;display:flex;flex-direction:column;gap:14px">
+<div style="font-size:17px;font-weight:600;text-align:center">确认平仓</div>
+<div style="display:flex;flex-direction:column;gap:10px;font-size:14px">
+<div style="display:flex;justify-content:space-between"><span style="color:#5B6475">品种</span><span>XAUUSD <span style="color:#B91C1C">做空</span></span></div>
+<div style="display:flex;justify-content:space-between"><span style="color:#5B6475">平仓手数</span><span>0.01 手</span></div>
+<div style="display:flex;justify-content:space-between"><span style="color:#5B6475">平仓价</span><span>市价（约 2650.22）</span></div>
+<div style="position:relative;display:flex;justify-content:space-between;outline:2px dashed #EA580C;outline-offset:5px;border-radius:4px;margin-top:28px"><span style="color:#5B6475">预计盈亏</span><span style="color:#B91C1C;font-weight:600">-0.12 USD</span>
+<span style="position:absolute;left:-4px;top:-28px;background:#EA580C;color:#FFFFFF;font-size:11px;padding:2px 8px;border-radius:10px">A-28 原「预计盈利」</span></div>
+</div>
+<div style="font-size:12px;color:#5B6475;line-height:1.6;background:#FFF7ED;border-radius:8px;padding:8px 10px">数值随行情变化：盈利显示绿色「+」，亏损显示红色「-」</div>
+<div style="display:flex;gap:12px;margin-top:4px">
+<button style="flex:1;height:46px;border:1px solid #D5D9E0;background:#FFFFFF;border-radius:10px;font-size:15px;color:#1C2230;cursor:pointer">取消</button>
+<button style="flex:1;height:46px;border:none;background:#2F5BEA;border-radius:10px;font-size:15px;color:#FFFFFF;cursor:pointer">确认平仓</button>
+</div>
+</div>
+</div></div></figure>
+<figure class="ph"><figcaption>③ A-03 历史成交 · 开仓成交价</figcaption><div class="shell"><div style="width:390px;height:844px;overflow:hidden;background:#F5F6F8;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#1C2230;display:flex;flex-direction:column">
+<div style="padding:20px 16px 0;background:#FFFFFF;display:flex;flex-direction:column;gap:14px">
+<span style="font-size:18px;font-weight:600">历史记录</span>
+<div style="display:flex;gap:24px;font-size:14px">
+<span style="color:#5B6475;padding-bottom:10px">历史委托</span>
+<span style="font-weight:600;padding-bottom:8px;border-bottom:2px solid #2F5BEA">历史成交</span>
+</div>
+</div>
+<div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px">
+<div style="position:relative;background:#FFFFFF;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:600">EURUSD <span style="font-size:12px;color:#15803D">做多 · 开仓</span></span><span style="font-size:12px;color:#5B6475">12-16 14:32:05</span></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:12px">
+<div style="display:flex;flex-direction:column;gap:2px"><span style="color:#5B6475">成交手数</span><span style="font-size:14px">0.10</span></div>
+<div style="position:relative;display:flex;flex-direction:column;gap:2px;outline:2px dashed #EA580C;outline-offset:3px;border-radius:4px"><span style="color:#5B6475">成交价</span><span style="font-size:14px;font-weight:600">1.08470</span></div>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="color:#5B6475">手续费</span><span style="font-size:14px">0.00</span></div>
+</div>
+<span style="position:absolute;left:112px;top:-10px;background:#EA580C;color:#FFFFFF;font-size:11px;padding:2px 8px;border-radius:10px">A-03 原显示「--」</span>
+</div>
+<div style="background:#FFFFFF;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:600">EURUSD <span style="font-size:12px;color:#B91C1C">卖出 · 平仓</span></span><span style="font-size:12px;color:#5B6475">12-16 15:10:41</span></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:12px">
+<div style="display:flex;flex-direction:column;gap:2px"><span style="color:#5B6475">成交手数</span><span style="font-size:14px">0.10</span></div>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="color:#5B6475">成交价</span><span style="font-size:14px">1.08502</span></div>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="color:#5B6475">盈亏</span><span style="font-size:14px;color:#15803D">+3.20</span></div>
+</div>
+</div>
+<div style="background:#FFFFFF;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:600">XAUUSD <span style="font-size:12px;color:#B91C1C">做空 · 开仓</span></span><span style="font-size:12px;color:#5B6475">12-15 10:05:17</span></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:12px">
+<div style="display:flex;flex-direction:column;gap:2px"><span style="color:#5B6475">成交手数</span><span style="font-size:14px">0.01</span></div>
+<div style="display:flex;flex-direction:column;gap:2px;outline:2px dashed #EA580C;outline-offset:3px;border-radius:4px"><span style="color:#5B6475">成交价</span><span style="font-size:14px;font-weight:600">2650.10</span></div>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="color:#5B6475">手续费</span><span style="font-size:14px">0.00</span></div>
+</div>
+</div>
+<div style="font-size:12px;color:#5B6475;line-height:1.6;padding:4px 2px">开仓记录的成交价取值与「历史委托」中该笔订单的成交价一致</div>
+</div>
+</div></div></figure>
+<figure class="ph"><figcaption>④ A-35 改单弹层</figcaption><div class="shell"><div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F5F6F8;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#1C2230">
+<div style="padding:20px 16px 12px;background:#FFFFFF;display:flex;justify-content:space-between;align-items:center">
+<span style="font-size:18px;font-weight:600">挂单</span>
+<span style="font-size:13px;color:#5B6475">1 笔</span>
+</div>
+<div style="position:absolute;inset:0;background:rgba(15,20,30,0.55)"></div>
+<div style="position:absolute;left:0;right:0;bottom:0;background:#FFFFFF;border-radius:20px 20px 0 0;padding:20px 20px 32px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<span style="font-size:17px;font-weight:600">修改订单 · EURUSD <span style="font-size:13px;color:#15803D;font-weight:400">限价做多</span></span>
+<button aria-label="关闭" style="width:44px;height:44px;border:none;background:none;color:#5B6475;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div style="position:relative;display:flex;flex-direction:column;gap:6px;outline:2px dashed #EA580C;outline-offset:5px;border-radius:6px">
+<label for="px" style="font-size:13px;color:#5B6475">委托价格</label>
+<div style="display:flex;align-items:center;height:46px;border:1px solid #D5D9E0;border-radius:10px">
+<button aria-label="减少" style="width:46px;height:46px;border:none;background:none;font-size:20px;color:#1C2230;cursor:pointer">−</button>
+<input id="px" value="1.08350" style="flex:1;min-width:0;border:none;text-align:center;font-size:16px;font-weight:600;color:#1C2230;outline:none">
+<button aria-label="增加" style="width:46px;height:46px;border:none;background:none;font-size:20px;color:#1C2230;cursor:pointer">+</button>
+</div>
+<span style="font-size:12px;color:#5B6475">委托价格 ≤ 1.08482（按品种小数位显示，EURUSD 五位）</span>
+<span style="position:absolute;right:0;top:-12px;background:#EA580C;color:#FFFFFF;font-size:11px;padding:2px 8px;border-radius:10px">A-35 原显示「1.07」</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="lot" style="font-size:13px;color:#5B6475">手数</label>
+<div style="display:flex;align-items:center;height:46px;border:1px solid #D5D9E0;border-radius:10px">
+<button aria-label="减少" style="width:46px;height:46px;border:none;background:none;font-size:20px;color:#1C2230;cursor:pointer">−</button>
+<input id="lot" value="0.10" style="flex:1;min-width:0;border:none;text-align:center;font-size:16px;font-weight:600;color:#1C2230;outline:none">
+<button aria-label="增加" style="width:46px;height:46px;border:none;background:none;font-size:20px;color:#1C2230;cursor:pointer">+</button>
+</div>
+</div>
+<div style="position:relative;display:flex;gap:8px;outline:2px dashed #EA580C;outline-offset:5px;border-radius:6px">
+<button style="flex:1;height:44px;border:1px solid #2F5BEA;background:#EEF2FF;border-radius:8px;font-size:14px;color:#2F5BEA;cursor:pointer">0.1</button>
+<button style="flex:1;height:44px;border:1px solid #D5D9E0;background:#FFFFFF;border-radius:8px;font-size:14px;color:#1C2230;cursor:pointer">0.2</button>
+<button style="flex:1;height:44px;border:1px solid #D5D9E0;background:#FFFFFF;border-radius:8px;font-size:14px;color:#1C2230;cursor:pointer">1</button>
+<button style="flex:1;height:44px;border:1px solid #D5D9E0;background:#FFFFFF;border-radius:8px;font-size:14px;color:#1C2230;cursor:pointer">5</button>
+<span style="position:absolute;right:0;bottom:-30px;background:#EA580C;color:#FFFFFF;font-size:11px;padding:2px 8px;border-radius:10px">与下单页统一，原 0.01／0.1／1／10</span>
+</div>
+<div style="display:flex;justify-content:space-between;font-size:13px;color:#5B6475;margin-top:14px"><span>预估保证金</span><span style="color:#1C2230">54.18 USD</span></div>
+<button style="height:48px;border:none;background:#2F5BEA;border-radius:10px;font-size:15px;color:#FFFFFF;cursor:pointer">确认修改</button>
+</div>
+</div></div></figure>
+<figure class="ph"><figcaption>⑤ A-24 「登录」统一</figcaption><div class="shell"><div style="width:390px;height:844px;overflow:hidden;background:#F5F6F8;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#1C2230;display:flex;flex-direction:column">
+<div style="font-size:11px;color:#5B6475;padding:10px 16px 6px;letter-spacing:1px">交易页 · 未登录</div>
+<div style="background:#FFFFFF;padding:16px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:18px;font-weight:600">EURUSD</span><span style="font-size:12px;color:#5B6475">点差 1.2</span></div>
+<div style="display:flex;gap:10px">
+<div style="flex:1;border-radius:10px;background:#FEF2F2;padding:12px;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#B91C1C">做空</span><span style="font-size:18px;font-weight:600;color:#B91C1C">1.08490</span></div>
+<div style="flex:1;border-radius:10px;background:#F0FDF4;padding:12px;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#15803D">做多</span><span style="font-size:18px;font-weight:600;color:#15803D">1.08502</span></div>
+</div>
+<div style="height:150px;border-radius:10px;background:#F5F6F8;display:flex;align-items:center;justify-content:center;font-size:12px;color:#5B6475">K 线图区域</div>
+<div style="position:relative;outline:2px dashed #EA580C;outline-offset:4px;border-radius:10px">
+<a href="#" style="display:flex;height:48px;align-items:center;justify-content:center;background:#2F5BEA;border-radius:10px;font-size:15px;color:#FFFFFF;text-decoration:none">登录后开始交易</a>
+<span style="position:absolute;right:6px;top:-26px;background:#EA580C;color:#FFFFFF;font-size:11px;padding:2px 8px;border-radius:10px">A-24 原「登陆」</span>
+</div>
+</div>
+<div style="font-size:11px;color:#5B6475;padding:18px 16px 6px;letter-spacing:1px">菜单页 · 未登录</div>
+<div style="background:#FFFFFF;padding:18px 16px;display:flex;flex-direction:column;gap:16px;flex:1">
+<div style="display:flex;align-items:center;gap:12px">
+<div style="width:48px;height:48px;border-radius:24px;background:#E3E6EC" aria-hidden="true"></div>
+<div style="position:relative;display:flex;flex-direction:column;gap:2px;outline:2px dashed #EA580C;outline-offset:4px;border-radius:4px">
+<span style="font-size:16px;font-weight:600">登录 / 注册</span>
+<span style="font-size:12px;color:#5B6475">登录后查看账户与资产</span>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;text-align:center;font-size:12px;color:#4A5263">
+<span>入金</span><span>出金</span><span>模拟账户</span><span>客服</span>
+</div>
+<div style="font-size:12px;color:#5B6475;line-height:1.6;background:#FFF7ED;border-radius:8px;padding:8px 10px">全 App 统一用「登录」；发版前按关键词「登陆」全局检索一遍</div>
+</div>
+</div></div></figure>
+<figure class="ph"><figcaption>⑥ A-13 客服系统入口</figcaption><div class="shell"><div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F5F6F8;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#1C2230;display:flex;flex-direction:column">
+<div style="background:#FFFFFF;padding:14px 8px 14px 4px;display:flex;align-items:center;gap:4px;border-bottom:1px solid #E3E6EC">
+<button aria-label="返回" style="width:44px;height:44px;border:none;background:none;color:#1C2230;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<div style="display:flex;flex-direction:column"><span style="font-size:16px;font-weight:600">在线客服</span><span style="font-size:11px;color:#15803D">在线</span></div>
+</div>
+<div style="position:relative;margin:12px 16px 0;padding:10px 12px;background:#FFF7ED;border-radius:10px;font-size:12px;color:#9A3412;line-height:1.6;outline:2px dashed #EA580C;outline-offset:3px">
+A-13：「我的 → 客服」等全部客服入口，点击后在 App 内打开本页（Betta 客服系统），不再跳转个人 Telegram。官网客服入口同步替换。
+</div>
+<div style="flex:1;padding:16px;display:flex;flex-direction:column;gap:14px">
+<div style="align-self:center;font-size:11px;color:#5B6475">今天 11:20</div>
+<div style="display:flex;gap:8px;align-items:flex-start">
+<div style="width:32px;height:32px;border-radius:16px;background:#2F5BEA;flex-shrink:0" aria-hidden="true"></div>
+<div style="background:#FFFFFF;border-radius:4px 12px 12px 12px;padding:10px 12px;font-size:14px;line-height:1.6;max-width:260px">您好，欢迎咨询 Mullet 客服，请问有什么可以帮您？</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;padding-left:40px">
+<button style="height:34px;padding:0 12px;border:1px solid #D5D9E0;background:#FFFFFF;border-radius:17px;font-size:13px;color:#1C2230;cursor:pointer">入金问题</button>
+<button style="height:34px;padding:0 12px;border:1px solid #D5D9E0;background:#FFFFFF;border-radius:17px;font-size:13px;color:#1C2230;cursor:pointer">出金问题</button>
+<button style="height:34px;padding:0 12px;border:1px solid #D5D9E0;background:#FFFFFF;border-radius:17px;font-size:13px;color:#1C2230;cursor:pointer">实名认证</button>
+<button style="height:34px;padding:0 12px;border:1px solid #D5D9E0;background:#FFFFFF;border-radius:17px;font-size:13px;color:#1C2230;cursor:pointer">交易问题</button>
+</div>
+<div style="align-self:flex-end;background:#2F5BEA;color:#FFFFFF;border-radius:12px 4px 12px 12px;padding:10px 12px;font-size:14px;line-height:1.6;max-width:240px">出金一般多久到账？</div>
+<div style="display:flex;gap:8px;align-items:flex-start">
+<div style="width:32px;height:32px;border-radius:16px;background:#2F5BEA;flex-shrink:0" aria-hidden="true"></div>
+<div style="background:#FFFFFF;border-radius:4px 12px 12px 12px;padding:10px 12px;font-size:14px;line-height:1.6;max-width:260px">[客服回复示意]</div>
+</div>
+</div>
+<div style="font-size:11px;color:#5B6475;text-align:center;padding:0 16px 8px">会话页样式、快捷问题以 Betta 客服系统实际界面为准</div>
+<div style="background:#FFFFFF;border-top:1px solid #E3E6EC;padding:10px 12px 24px;display:flex;gap:8px;align-items:center">
+<label for="msg" style="position:absolute;left:-9999px">输入消息</label>
+<input id="msg" placeholder="请输入您的问题" style="flex:1;min-width:0;height:40px;border:1px solid #D5D9E0;border-radius:20px;padding:0 14px;font-size:14px">
+<button style="height:40px;padding:0 16px;border:none;background:#2F5BEA;border-radius:20px;font-size:14px;color:#FFFFFF;cursor:pointer">发送</button>
+</div>
+</div></div></figure>
+</div>
+</div>
+</body>
+</html>
