@@ -21,9 +21,12 @@ a{color:#000000;text-decoration:none}a:hover{color:#000}
 .w th,.w td{padding:6px 8px}
 button{font-family:inherit;cursor:pointer}
 input{font-family:inherit}
+a,button{white-space:nowrap}
+@media (max-width:1279px){aside[aria-label="品种列表"]{width:280px!important}aside[aria-label="下单"]{width:296px!important}}
+@media (max-width:1139px){aside[aria-label="品种列表"]{display:none!important}}
 </style>
 </helmet>
-<div style="height: 100vh; min-height: 860px; display: flex; flex-direction: column; font-family: Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif; color: #000000; font-size: 13px; background: #EDEDED; overflow: hidden">
+<div style="height: 100vh; min-height: 860px; min-width: 1024px; display: flex; flex-direction: column; font-family: Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif; color: #000000; font-size: 13px; background: #EDEDED; overflow: hidden">
 
 <header style="height: 56px; flex-shrink: 0; background: #FFFFFF; display: flex; align-items: center; gap: 20px; padding: 0 16px; border-bottom: 1px solid #EAEAEA">
 <a href="#" aria-label="STELLUX" style="display: flex; align-items: center; padding-right: 8px"><img src="./stellux-logo.png" alt="STELLUX Innovative Technology" style="height: 32px; width: auto; display: block"></a>
