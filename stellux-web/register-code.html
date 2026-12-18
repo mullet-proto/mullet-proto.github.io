@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>STELLUX 注册认证（Web）</title>
+
+</head>
+<body>
+<template id="dc">
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#000000;text-decoration:none}
+.num{font-variant-numeric:tabular-nums}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+input::placeholder{color:#9A9A9A}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column; font-family: Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif; color: #000000; font-size: 14px; background: #FFFFFF">
+<header style="height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-bottom: 1px solid #EAEAEA; flex-shrink: 0">
+<a href="login.html" aria-label="STELLUX" style="display: flex; align-items: center"><img src="./stellux-logo.png" alt="STELLUX" style="height: 30px; display: block"></a>
+<a href="#" style="height: 36px; padding: 0 16px; border-radius: 8px; background: #FFCB20; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5"></path><path d="M5 20h14"></path></svg>下载App</a>
+</header>
+<main style="flex: 1 0 auto; display: flex; justify-content: center; padding: 40px 24px 48px">
+<div style="width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 24px">
+
+<a href="register.html" style="display: flex; align-items: center; gap: 4px; font-size: 13px; color: #50504E; align-self: flex-start"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#50504E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>返回</a>
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: -8px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 700">注册认证</h1>
+<p style="margin: 0; font-size: 14px; color: #838383">请输入发送至 <span class="num" style="color: #CA9F12; font-weight: 600">+86 138****8842</span> 的 6 位短信验证码</p>
+</div>
+<div role="group" aria-label="短信验证码" style="display: flex; justify-content: space-between; gap: 8px"><span class="num" style="width: 52px; height: 56px; border-radius: 8px; border: 1px solid #EAEAEA; background: #F8F8F8; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; box-sizing: border-box">1</span><span class="num" style="width: 52px; height: 56px; border-radius: 8px; border: 1px solid #EAEAEA; background: #F8F8F8; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; box-sizing: border-box">5</span><span class="num" style="width: 52px; height: 56px; border-radius: 8px; border: 1px solid #EAEAEA; background: #F8F8F8; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; box-sizing: border-box">6</span><span class="num" style="width: 52px; height: 56px; border-radius: 8px; border: 1px solid #EAEAEA; background: #F8F8F8; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; box-sizing: border-box">8</span><span class="num" style="width: 52px; height: 56px; border-radius: 8px; border: 1px solid #EAEAEA; background: #F8F8F8; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; box-sizing: border-box">8</span><span class="num" style="width: 52px; height: 56px; border-radius: 8px; border: 1.5px solid #000000; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; box-sizing: border-box"><span style='width: 1.5px; height: 22px; background: #000000; display: block'></span></span></div>
+<a href="register-done.html" style="height: 48px; border: none; border-radius: 8px; background: #FFCB20; color: #000000; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; width: 100%">注册</a>
+<p class="num" style="margin: 0; text-align: center; font-size: 13px; color: #838383">59s 后重新获取</p>
+</div>
+</main>
+<footer style="flex-shrink: 0; border-top: 1px solid #F4F4F4; padding: 20px 24px 28px; display: flex; justify-content: center">
+<div style="max-width: 880px; display: flex; flex-direction: column; gap: 8px; font-size: 12px; line-height: 1.7; color: #838383">
+<p style="margin: 0">风险提示：差价合约（CFD）属于高杠杆交易产品，价格波动可能导致超过初始保证金的亏损，请确认您了解相关风险后再进行交易。</p>
+<p style="margin: 0; display: flex; gap: 16px; flex-wrap: wrap"><a href="#" style="color: #50504E; text-decoration: underline">服务条款</a><a href="#" style="color: #50504E; text-decoration: underline">隐私政策</a><span>© 2026 STELLUX</span></p>
+</div>
+</footer>
+</div>
+</template>
+<div id="dc-root"></div>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+<script src="./dc-lite.js"></script>
+</body>
+</html>
